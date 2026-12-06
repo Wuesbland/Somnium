@@ -1,0 +1,227 @@
+<Window x:Class="Somnium.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Somnium"
+        Title="Somnium" Icon="Assets/Icons/Somnium.ico" WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Background="Black" Foreground="{StaticResource TextPrimary}" FontFamily="{x:Static local:App.UiFont}" FontSize="{local:ScaledSize 12}"
+        TextOptions.TextFormattingMode="Display" Width="960" Height="600"
+        PreviewKeyDown="KeyPressed" PreviewMouseDown="MousePressed" PreviewMouseWheel="WheelMoved" PreviewMouseMove="PointerMoved">
+    <Window.Resources>
+        <ImageBrush x:Key="SettingsIcon" ImageSource="Assets/Icons/Settings.png" />
+        <ImageBrush x:Key="SettingsPressedIcon" ImageSource="Assets/Icons/SettingsPressed.png" />
+        <ImageBrush x:Key="SearchIcon" ImageSource="Assets/Icons/Search.png" />
+        <ImageBrush x:Key="SearchPressedIcon" ImageSource="Assets/Icons/SearchPressed.png" />
+        <ImageBrush x:Key="VolumeIcon" ImageSource="Assets/Icons/Volume.png" />
+        <ImageBrush x:Key="VolumePressedIcon" ImageSource="Assets/Icons/VolumePressed.png" />
+        <ImageBrush x:Key="MutedIcon" ImageSource="Assets/Icons/Muted.png" />
+        <ImageBrush x:Key="MutedPressedIcon" ImageSource="Assets/Icons/MutedPressed.png" />
+    </Window.Resources>
+    <Grid x:Name="Root" Background="Black" ClipToBounds="True" Focusable="True" SizeChanged="RootLayoutChanged">
+        <Grid x:Name="WindowScene">
+            <Grid x:Name="LibraryScene" ClipToBounds="True" IsHitTestVisible="False">
+                <Image x:Name="LakeImage" Source="Assets/LakeNight.png" Stretch="UniformToFill" />
+                <local:NightLakeSurface x:Name="LakeSurface" />
+                <local:CoverFlow x:Name="Flow" />
+            </Grid>
+            <Grid Width="58" Height="48" Margin="0,22,0,0" VerticalAlignment="Top" HorizontalAlignment="Center" IsHitTestVisible="False">
+                <Grid x:Name="SettingsHint" RenderTransformOrigin="0.5,0.5" Visibility="Collapsed" Opacity="0" AutomationProperties.Name="设置">
+                    <Grid.RenderTransform>
+                        <TransformGroup><ScaleTransform x:Name="HintScale" ScaleX="0.88" ScaleY="0.88" /><TranslateTransform x:Name="HintOffset" Y="-30" /></TransformGroup>
+                    </Grid.RenderTransform>
+                    <Rectangle x:Name="SettingsGlyph" Width="27" Height="27" Fill="White" OpacityMask="{StaticResource SettingsIcon}" Effect="{StaticResource LabelShadow}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </Grid>
+
+            <Grid Width="58" Height="48" Margin="22,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False">
+                <Grid x:Name="SearchHint" Visibility="Collapsed" Opacity="0" AutomationProperties.Name="搜索">
+                    <Grid.RenderTransform><TranslateTransform x:Name="SearchHintOffset" X="-30" /></Grid.RenderTransform>
+                    <Rectangle x:Name="SearchGlyph" Width="27" Height="27" Fill="White" OpacityMask="{StaticResource SearchIcon}" Effect="{StaticResource LabelShadow}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </Grid>
+
+            <Border x:Name="DetailShade" Background="Black" Opacity="0" IsHitTestVisible="False" />
+            <Canvas x:Name="FlipBlurLayer" Visibility="Collapsed" IsHitTestVisible="False">
+                <Grid x:Name="FlipBlurMask" Clip="{x:Static Geometry.Empty}">
+                    <local:BlurPane x:Name="FlipBlur" CornerRadius="0" />
+                </Grid>
+            </Canvas>
+            <Grid x:Name="DetailLayer" Visibility="Collapsed" SizeChanged="DetailSizeChanged">
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid x:Name="DetailCard" local:RoundedChrome.ClipRadius="{local:ScaledCorner 24}">
+                    <Grid x:Name="BackArtwork" IsHitTestVisible="False">
+                            <local:BlurPane x:Name="DetailBlurredArtwork" CornerRadius="0" VerticalAlignment="Bottom" />
+                            <Grid x:Name="PosterArea" VerticalAlignment="Top" ClipToBounds="True">
+                                <Grid.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#FFFFFFFF" Offset="0" />
+                                        <GradientStop Color="#FFFFFFFF" Offset="0.58" />
+                                        <GradientStop Color="#D1FFFFFF" Offset="0.71" />
+                                        <GradientStop Color="#52FFFFFF" Offset="0.87" />
+                                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Grid.OpacityMask>
+                                <local:PosterView x:Name="Wallpaper" />
+                            </Grid>
+                        </Grid>
+                        <Border x:Name="PosterReplayArea" VerticalAlignment="Top" Height="{Binding ActualHeight, ElementName=PosterArea}"
+                                Visibility="Collapsed" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="ReplayPosterVideo"
+                                AutomationProperties.Name="播放海报视频" />
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="50*" />
+                                <RowDefinition Height="50*" />
+                            </Grid.RowDefinitions>
+                            <Grid x:Name="DetailContents" Grid.Row="1" Margin="32,0,32,20">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="DetailTitle" FontSize="{local:ScaledSize 34}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                           Foreground="{StaticResource TextPrimary}" Margin="0,0,0,10" Effect="{StaticResource LabelShadow}" />
+                                <Button x:Name="PlayButton" Grid.Row="1" Click="PlayClick" Style="{StaticResource AccentButton}" HorizontalAlignment="Left"
+                                            AutomationProperties.Name="{Binding Text, ElementName=PlayLabel}" MinWidth="135"
+                                            Padding="17,8" VerticalAlignment="Center" FontSize="{local:ScaledSize 15}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M 0,0 L 9,5.5 L 0,11 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                              Margin="0,0,8,0" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="PlayLabel" Text="开始游戏" />
+                                    </StackPanel>
+                                </Button>
+                                <ScrollViewer x:Name="DescriptionViewport" Grid.Row="2" Margin="0,11,0,0" Style="{StaticResource SlimScrollViewer}"
+                                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,10,0"
+                                              Focusable="False" ScrollChanged="DescriptionScrolled">
+                                    <StackPanel>
+                                        <WrapPanel x:Name="ReleaseMetadata" Margin="0,0,0,5" Visibility="Collapsed">
+                                            <TextBlock x:Name="DetailDeveloper" Margin="0,0,16,3" TextWrapping="Wrap" FontSize="{local:ScaledSize 13}"
+                                                       Foreground="{StaticResource TextPrimary}" Effect="{StaticResource LabelShadow}" />
+                                            <TextBlock x:Name="DetailReleaseDate" Margin="0,0,0,3" FontSize="{local:ScaledSize 13}"
+                                                       Foreground="{StaticResource TextPrimary}" Effect="{StaticResource LabelShadow}" />
+                                        </WrapPanel>
+                                        <TextBlock x:Name="Description" TextWrapping="Wrap" FontSize="{local:ScaledSize 15}" LineHeight="{local:ScaledSize 23}"
+                                                   Foreground="{StaticResource TextSecondary}" Effect="{StaticResource LabelShadow}" />
+                                    </StackPanel>
+                                </ScrollViewer>
+                                <TextBlock x:Name="VideoStatus" Grid.Row="3" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,6,0,0"
+                                           Foreground="{StaticResource TextSecondary}" AutomationProperties.LiveSetting="Polite" />
+                            </Grid>
+                        </Grid>
+                        <Button x:Name="VideoSound" Click="VideoSoundClick" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Width="40" Height="40" Padding="0" BorderThickness="0" AutomationProperties.Name="取消视频静音">
+                            <Grid>
+                                <Rectangle x:Name="MutedGlyph" Width="23" Height="23" Fill="White">
+                                    <Rectangle.Style>
+                                        <Style TargetType="Rectangle">
+                                            <Setter Property="OpacityMask" Value="{StaticResource MutedIcon}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPressed, ElementName=VideoSound}" Value="True">
+                                                    <Setter Property="OpacityMask" Value="{StaticResource MutedPressedIcon}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Rectangle.Style>
+                                </Rectangle>
+                                <Rectangle x:Name="VolumeGlyph" Width="23" Height="23" Fill="White" Visibility="Collapsed">
+                                    <Rectangle.Style>
+                                        <Style TargetType="Rectangle">
+                                            <Setter Property="OpacityMask" Value="{StaticResource VolumeIcon}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPressed, ElementName=VideoSound}" Value="True">
+                                                    <Setter Property="OpacityMask" Value="{StaticResource VolumePressedIcon}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Rectangle.Style>
+                                </Rectangle>
+                            </Grid>
+                        </Button>
+                        <Border x:Name="DetailRim" BorderBrush="{DynamicResource SurfaceEdge}" BorderThickness="1"
+                                CornerRadius="{local:ScaledCorner 24}" IsHitTestVisible="False" />
+                    </Grid>
+                </Grid>
+            </Grid>
+            <local:GameCardFlip x:Name="Flip" Visibility="Collapsed" IsHitTestVisible="False" />
+
+            <local:SettingsView x:Name="Settings" Visibility="Collapsed" />
+
+            <Grid x:Name="SearchHost" Visibility="Collapsed" HorizontalAlignment="Left" KeyboardNavigation.TabNavigation="Cycle">
+                <Grid x:Name="SearchPanel" Opacity="0">
+                    <Grid.RenderTransform><TranslateTransform x:Name="SearchOffset" /></Grid.RenderTransform>
+                    <local:BlurPane CornerRadius="0" local:BlurPane.Backdrop="{Binding ElementName=LibraryScene}"
+                                    SamplingAnchor="{Binding ElementName=SearchHost}">
+                        <local:BlurPane.OpacityMask>
+                            <LinearGradientBrush x:Name="SearchFeather" MappingMode="Absolute" StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#FFFFFFFF" Offset="0" />
+                                <GradientStop Color="#F5FFFFFF" Offset="0.16" />
+                                <GradientStop Color="#D3FFFFFF" Offset="0.33" />
+                                <GradientStop Color="#89FFFFFF" Offset="0.52" />
+                                <GradientStop Color="#3AFFFFFF" Offset="0.72" />
+                                <GradientStop Color="#09FFFFFF" Offset="0.89" />
+                                <GradientStop Color="#00FFFFFF" Offset="1" />
+                            </LinearGradientBrush>
+                        </local:BlurPane.OpacityMask>
+                    </local:BlurPane>
+                    <Grid x:Name="SearchAnchor" Background="Transparent" HorizontalAlignment="Left">
+                        <DockPanel Margin="12,22,12,16">
+                            <TextBlock DockPanel.Dock="Top" Text="搜索游戏" FontSize="{local:ScaledSize 16}" FontWeight="SemiBold" Margin="0,0,0,9"
+                                       Effect="{StaticResource LabelShadow}" />
+                            <TextBox x:Name="SearchQuery" DockPanel.Dock="Top" Margin="0,0,0,10" TextChanged="SearchTextChanged"
+                                     AutomationProperties.Name="搜索游戏" />
+                            <Grid>
+                                <ListBox x:Name="SearchResults" SelectionChanged="SearchSelectionChanged" Background="Transparent" BorderThickness="0"
+                                         Foreground="{StaticResource TextPrimary}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="搜索结果">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Margin="5,8"
+                                                                 Effect="{StaticResource LabelShadow}" /></DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="Cursor" Value="Hand" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <Border x:Name="Result" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{local:ScaledCorner 9}">
+                                                            <ContentPresenter />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Result" Property="BorderBrush" Value="{DynamicResource SearchHoverEdge}" /></Trigger>
+                                                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Result" Property="BorderBrush" Value="{DynamicResource SearchSelectedEdge}" /></Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
+                                <TextBlock x:Name="NoSearchResults" Text="没有匹配的游戏" TextWrapping="Wrap" Visibility="Collapsed"
+                                           Foreground="{StaticResource TextSecondary}" Effect="{StaticResource LabelShadow}" />
+                            </Grid>
+                        </DockPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <Grid x:Name="ExitLayer" Background="Transparent" Visibility="Collapsed" Opacity="0" KeyboardNavigation.TabNavigation="Cycle">
+            <Grid Width="406" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <local:BlurPane x:Name="PromptBlur" CornerRadius="{local:ScaledCorner 32}" />
+                <Border Style="{StaticResource PanelOutline}" />
+                <StackPanel x:Name="PromptContent" Margin="26,23,26,24">
+                    <TextBlock x:Name="PromptTitle" Text="退出 Somnium？" FontSize="{local:ScaledSize 24}" FontWeight="SemiBold" TextWrapping="Wrap"
+                               HorizontalAlignment="Left" Effect="{StaticResource LabelShadow}" />
+                    <ScrollViewer x:Name="PromptDetails" Style="{StaticResource SlimScrollViewer}" MaxHeight="190" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <TextBlock x:Name="PromptMessage" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" FontSize="{local:ScaledSize 14}" LineHeight="{local:ScaledSize 22}"
+                                   Effect="{StaticResource LabelShadow}" />
+                    </ScrollViewer>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                        <Button x:Name="CancelExit" Content="取消" MinWidth="88" Click="CancelExitClick" Margin="0,0,8,0" />
+                        <Button x:Name="ConfirmExit" Content="退出" MinWidth="88" Click="ConfirmExitClick" Style="{StaticResource AccentButton}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

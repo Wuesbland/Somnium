@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/v1.0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Prepare the bundled video decoder and its sources
+        shell: pwsh
+        run: ./tools/Prepare-LibVlc.ps1 -SourceDirectory dist/LibVlc-3.0.24-Source
+      - name: Package Windows x64
+        shell: pwsh
+        run: |
+          $publish = 'dist/Somnium'
+          dotnet publish Somnium.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -o $publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+          Copy-Item -LiteralPath 'LICENSE', 'THIRD_PARTY_NOTICES.md' -Destination $publish
+          $notices = New-Item -ItemType Directory -Path "$publish/dotnet-notices"
+          $dotnetRoot = Split-Path (Get-Command dotnet).Source
+          Copy-Item -LiteralPath (Join-Path $dotnetRoot 'LICENSE.txt'), (Join-Path $dotnetRoot 'ThirdPartyNotices.txt') -Destination $notices.FullName
+          if (-not (Test-Path "$publish/Somnium.exe") -or -not (Test-Path "$publish/coreclr.dll")) {
+            throw 'The package must include Somnium and its .NET runtime.'
+          }
+          if (-not (Test-Path "$publish/media/plugins/codec/libdav1d_plugin.dll") -or
+              -not (Test-Path "$publish/media/COPYING.LIB.txt") -or
+              -not (Test-Path "$publish/Assets/Fonts/HarmonyOS-Sans-License.txt")) {
+            throw 'The package must include AV1 playback and the font and media licenses.'
+          }
+          Compress-Archive -LiteralPath $publish -DestinationPath 'dist/Somnium-1.0-Windows-x64-Portable.zip'
+          Compress-Archive -LiteralPath 'dist/LibVlc-3.0.24-Source' -DestinationPath 'dist/LibVlc-3.0.24-Source.zip'
+      - name: Publish Somnium 1.0
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @'
+          Somnium 的第一个正式版本。适用于 Windows x64。
+
+          - Cover Flow 封面轮播、倒影和夜湖波纹，翻面途中可按右键返回封面。
+          - 本地游戏库支持搜索、排序和自动播放海报视频，便携包包含 LibVLC 兼容解码组件。
+          - 原创白线动漫头像、自绘界面图标、HarmonyOS Sans 字体及系统设置作者署名。
+
+          请完整解压 Windows x64 便携包并运行 `Somnium.exe`。LibVLC 和配套依赖的源码在本页的 LibVlc-3.0.24-Source.zip 中，适用许可见包内说明。
+          '@
+          $notes | Set-Content -Encoding utf8 dist/release-notes.md
+          gh release create v1.0 'dist/Somnium-1.0-Windows-x64-Portable.zip' 'dist/LibVlc-3.0.24-Source.zip' --verify-tag --repo $env:GITHUB_REPOSITORY --title 'Somnium 1.0' --latest --notes-file dist/release-notes.md

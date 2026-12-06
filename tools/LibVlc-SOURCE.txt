@@ -1,0 +1,17 @@
+Somnium uses the unmodified Windows x64 LibVLC 3.0.24 libraries and selected
+playback modules from VideoLAN. They are separate, replaceable files. See
+COPYING.LIB.txt for the LibVLC license, COPYING.txt for the upstream VLC GPL
+text, and the individual source archives for dependency notices and licenses.
+
+The same Somnium release offers a LibVLC 3.0.24 source archive alongside the
+Windows binary ZIP:
+https://github.com/Wuesbland/Somnium/releases/tag/v1.0
+
+It contains the upstream VLC source distribution and the dependency source
+archives and headers selected from its contrib recipes. The upstream source
+distribution includes build rules and patches under contrib/src.
+
+Upstream files and build recipes:
+https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.zip
+https://download.videolan.org/pub/videolan/vlc/3.0.24/vlc-3.0.24.tar.xz
+https://code.videolan.org/videolan/vlc/-/tree/3.0.24/contrib

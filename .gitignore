@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+.dotnet-cli/
+.verify/
+
+# Legacy local icons and replaceable playback binaries.
+/Assets/Icons/
+/Assets/Media/
+/Assets/Lake.png

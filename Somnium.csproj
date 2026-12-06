@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Version>1.0.0</Version>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/OpenIcons/Somnium.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);dist/**;.dotnet-cli/**;.verify/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="LakeWater.ps" />
+    <Resource Include="Assets/LakeNight.png" />
+    <Resource Include="Assets/OpenIcons/*.png;Assets/OpenIcons/Somnium.ico" Link="Assets/Icons/%(Filename)%(Extension)" />
+    <Resource Include="Assets/Fonts/HarmonyOS_Sans_SC.ttf" />
+    <None Update="Assets/Fonts/HarmonyOS-Sans-License.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Remove="Assets/Media/**/*" />
+    <Content Include="Assets/Media/**/*" Link="media/%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>

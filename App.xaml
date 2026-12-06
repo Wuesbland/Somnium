@@ -1,0 +1,192 @@
+<Application x:Class="Somnium.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Somnium">
+    <Application.Resources>
+        <SolidColorBrush x:Key="TextPrimary" Color="#F5F5F5" />
+        <SolidColorBrush x:Key="TextSecondary" Color="#BDBDBD" />
+        <ResourceDictionary x:Key="BorderPalette">
+            <SolidColorBrush x:Key="SurfaceEdge" Color="#70F0F0F0" />
+            <SolidColorBrush x:Key="AccentEdge" Color="#D9EFEFEF" />
+            <SolidColorBrush x:Key="ButtonHoverEdge" Color="#BFEFEFEF" />
+            <SolidColorBrush x:Key="ButtonFocusEdge" Color="#E6E6E6" />
+            <SolidColorBrush x:Key="FieldFocusEdge" Color="#B3B3B3" />
+            <SolidColorBrush x:Key="DividerEdge" Color="#2DB4B4B4" />
+            <SolidColorBrush x:Key="PreviewEdge" Color="#64D2D2D2" />
+            <SolidColorBrush x:Key="RowHoverEdge" Color="#36EFEFEF" />
+            <SolidColorBrush x:Key="RowSelectedEdge" Color="#59D9D9D9" />
+            <SolidColorBrush x:Key="RowFocusEdge" Color="#C2C2C2" />
+            <SolidColorBrush x:Key="SearchHoverEdge" Color="#55E5E5E5" />
+            <SolidColorBrush x:Key="SearchSelectedEdge" Color="#AEDEDEDE" />
+            <SolidColorBrush x:Key="SliderEdge" Color="White" />
+        </ResourceDictionary>
+        <DropShadowEffect x:Key="LabelShadow" Color="Black" BlurRadius="4" ShadowDepth="0" Opacity="0.88" RenderingBias="Performance" />
+        <Style x:Key="PanelOutline" TargetType="Border">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SurfaceEdge}" />
+            <Setter Property="CornerRadius" Value="{local:ScaledCorner 32}" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SurfaceEdge}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="16,9" />
+            <Setter Property="MinHeight" Value="39" />
+            <Setter Property="FontSize" Value="{local:ScaledSize 14}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Chrome" RenderTransformOrigin="0.5,0.5" Background="Transparent">
+                            <Grid.RenderTransform><ScaleTransform x:Name="PressScale" /></Grid.RenderTransform>
+                            <local:BlurPane x:Name="ControlBlur" CornerRadius="{local:ScaledCorner 12}" />
+                            <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{local:ScaledCorner 12}" />
+                            <ContentPresenter x:Name="Caption" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" Effect="{StaticResource LabelShadow}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource ButtonHoverEdge}" /></Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.07" />
+                                    <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleY" To="0.94" Duration="0:0:0.07" />
+                                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.16" />
+                                    <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.16" />
+                                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource ButtonFocusEdge}" /><Setter TargetName="Frame" Property="BorderThickness" Value="1.5" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Chrome" Property="Opacity" Value="0.44" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentEdge}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SurfaceEdge}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CaretBrush" Value="White" />
+            <Setter Property="SelectionBrush" Value="#909090" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="FontSize" Value="{local:ScaledSize 14}" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid x:Name="InputChrome">
+                            <local:BlurPane x:Name="FieldBlur" CornerRadius="{local:ScaledCorner 13}" />
+                            <Border x:Name="Field" Background="{TemplateBinding Background}" CornerRadius="{local:ScaledCorner 13}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                                <ScrollViewer x:Name="PART_ContentHost" Style="{DynamicResource SlimScrollViewer}" Margin="{TemplateBinding Padding}"
+                                              Focusable="False" Effect="{StaticResource LabelShadow}" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource FieldFocusEdge}" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="InputChrome" Property="Opacity" Value="0.55" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <ControlTemplate x:Key="ScrollTrackClick" TargetType="RepeatButton">
+            <Border Background="Transparent" />
+        </ControlTemplate>
+        <Style x:Key="SlimScrollBar" TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Width" Value="11" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Border Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton x:Name="Decrement" Command="ScrollBar.PageUpCommand" Template="{StaticResource ScrollTrackClick}" Focusable="False" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Style>
+                                            <Style TargetType="Thumb">
+                                                <Setter Property="MinHeight" Value="19" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Orientation, RelativeSource={RelativeSource AncestorType=ScrollBar}}" Value="Horizontal">
+                                                        <Setter Property="MinHeight" Value="0" />
+                                                        <Setter Property="MinWidth" Value="19" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Thumb.Style>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="Grip" Background="#678E8E8E" CornerRadius="{local:ScaledCorner 3}" Margin="3,1" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Grip" Property="Background" Value="#AABEBEBE" /></Trigger>
+                                                    <Trigger Property="IsDragging" Value="True"><Setter TargetName="Grip" Property="Background" Value="#C9BEBEBE" /></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton x:Name="Increment" Command="ScrollBar.PageDownCommand" Template="{StaticResource ScrollTrackClick}" Focusable="False" />
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Orientation" Value="Horizontal">
+                                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+                                <Setter TargetName="Decrement" Property="Command" Value="ScrollBar.PageLeftCommand" />
+                                <Setter TargetName="Increment" Property="Command" Value="ScrollBar.PageRightCommand" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto" />
+                    <Setter Property="Height" Value="11" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBar}" />
+        <Style x:Key="SlimScrollViewer" TargetType="ScrollViewer">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollViewer">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" ContentSource="Content"
+                                                    Margin="{TemplateBinding Padding}" CanContentScroll="{TemplateBinding CanContentScroll}" />
+                            <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Style="{StaticResource SlimScrollBar}"
+                                       Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                       Value="{Binding VerticalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                            <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Style="{StaticResource SlimScrollBar}" Orientation="Horizontal"
+                                       Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}"
+                                       Value="{Binding HorizontalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                                       Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{local:ScaledSize 13}" />
+            <Setter Property="Effect" Value="{StaticResource LabelShadow}" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </Application.Resources>
+</Application>
